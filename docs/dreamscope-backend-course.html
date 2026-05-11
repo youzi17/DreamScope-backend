@@ -1,0 +1,1570 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DreamScope Backend Course</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700;12..96,800&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --color-bg: #faf7f2;
+      --color-bg-warm: #f5f0e8;
+      --color-bg-code: #1e1e2e;
+      --color-text: #2c2a28;
+      --color-text-secondary: #6b6560;
+      --color-text-muted: #9e9790;
+      --color-border: #e5dfd6;
+      --color-border-light: #eeebe5;
+      --color-surface: #ffffff;
+      --color-surface-warm: #fdf9f3;
+      --color-accent: #2a7b9b;
+      --color-accent-hover: #236986;
+      --color-accent-light: #e6f2f7;
+      --color-accent-muted: #75a9bd;
+      --color-success: #2d8b55;
+      --color-success-light: #e8f5ee;
+      --color-error: #c93b3b;
+      --color-error-light: #fde8e8;
+      --color-info: #d4a843;
+      --color-info-light: #faf1d7;
+      --color-actor-1: #2a7b9b;
+      --color-actor-2: #d94f30;
+      --color-actor-3: #7b6daa;
+      --color-actor-4: #d4a843;
+      --color-actor-5: #2d8b55;
+      --font-display: 'Bricolage Grotesque', Georgia, serif;
+      --font-body: 'DM Sans', sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+      --text-xs: 0.75rem;
+      --text-sm: 0.875rem;
+      --text-base: 1rem;
+      --text-lg: 1.125rem;
+      --text-xl: 1.25rem;
+      --text-2xl: 1.5rem;
+      --text-3xl: 1.875rem;
+      --text-4xl: 2.25rem;
+      --text-5xl: 3rem;
+      --text-6xl: 3.75rem;
+      --leading-tight: 1.15;
+      --leading-snug: 1.3;
+      --leading-normal: 1.6;
+      --space-1: 0.25rem;
+      --space-2: 0.5rem;
+      --space-3: 0.75rem;
+      --space-4: 1rem;
+      --space-5: 1.25rem;
+      --space-6: 1.5rem;
+      --space-8: 2rem;
+      --space-10: 2.5rem;
+      --space-12: 3rem;
+      --space-16: 4rem;
+      --space-20: 5rem;
+      --content-width: 820px;
+      --content-width-wide: 1080px;
+      --nav-height: 56px;
+      --radius-sm: 8px;
+      --radius-md: 14px;
+      --radius-lg: 18px;
+      --radius-full: 9999px;
+      --shadow-sm: 0 1px 2px rgba(44, 42, 40, 0.05);
+      --shadow-md: 0 4px 12px rgba(44, 42, 40, 0.08);
+      --shadow-lg: 0 8px 24px rgba(44, 42, 40, 0.1);
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --duration-fast: 150ms;
+      --duration-normal: 300ms;
+      --duration-slow: 500ms;
+      --stagger-delay: 120ms;
+    }
+
+    * { box-sizing: border-box; }
+    html {
+      scroll-behavior: smooth;
+      scroll-snap-type: y proximity;
+    }
+    body {
+      margin: 0;
+      font-family: var(--font-body);
+      color: var(--color-text);
+      background: var(--color-bg);
+      background-image: radial-gradient(circle at 20% 20%, rgba(42, 123, 155, 0.07), transparent 35%);
+    }
+    pre, code {
+      white-space: pre-wrap;
+      word-break: break-word;
+      overflow-x: hidden;
+      margin: 0;
+      font-family: var(--font-mono);
+    }
+    .nav {
+      position: fixed;
+      inset: 0 0 auto 0;
+      height: var(--nav-height);
+      z-index: 1000;
+      background: rgba(250, 247, 242, 0.9);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--color-border-light);
+    }
+    .progress-bar {
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--color-accent), var(--color-info));
+    }
+    .nav-inner {
+      max-width: 1200px;
+      height: 100%;
+      margin: 0 auto;
+      padding: 0 var(--space-4);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-4);
+    }
+    .nav-title {
+      font-family: var(--font-display);
+      font-size: var(--text-sm);
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+    .nav-dots {
+      display: flex;
+      gap: var(--space-2);
+      align-items: center;
+    }
+    .nav-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      border: 2px solid var(--color-text-muted);
+      background: transparent;
+      cursor: pointer;
+      transition: all var(--duration-fast) var(--ease-out);
+    }
+    .nav-dot.visited { background: var(--color-accent); border-color: var(--color-accent); }
+    .nav-dot.current {
+      background: var(--color-accent);
+      border-color: var(--color-accent);
+      box-shadow: 0 0 0 4px rgba(42, 123, 155, 0.14);
+    }
+    .module {
+      min-height: 100vh;
+      min-height: 100dvh;
+      scroll-snap-align: start;
+      padding: calc(var(--nav-height) + var(--space-12)) var(--space-5) var(--space-16);
+    }
+    .module:nth-of-type(odd) { background: var(--color-bg-warm); }
+    .module:nth-of-type(even) { background: var(--color-bg); }
+    .module-content {
+      max-width: var(--content-width-wide);
+      margin: 0 auto;
+    }
+    .module-header {
+      margin-bottom: var(--space-12);
+      display: grid;
+      gap: var(--space-3);
+    }
+    .module-number {
+      font-family: var(--font-display);
+      font-size: var(--text-6xl);
+      line-height: 1;
+      color: rgba(42, 123, 155, 0.18);
+      font-weight: 800;
+    }
+    .module-title {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: var(--text-4xl);
+      line-height: var(--leading-tight);
+    }
+    .module-subtitle {
+      margin: 0;
+      max-width: 760px;
+      font-size: var(--text-lg);
+      color: var(--color-text-secondary);
+      line-height: var(--leading-normal);
+    }
+    .screen {
+      margin-bottom: var(--space-12);
+      display: grid;
+      gap: var(--space-6);
+    }
+    .screen-heading {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: var(--text-2xl);
+    }
+    .lede {
+      max-width: 760px;
+      margin: 0;
+      font-size: var(--text-lg);
+      color: var(--color-text-secondary);
+    }
+    .hero-grid,
+    .pattern-cards,
+    .icon-rows,
+    .step-cards,
+    .prompt-playbook {
+      display: grid;
+      gap: var(--space-4);
+    }
+    .hero-grid { grid-template-columns: 1.25fr 1fr; }
+    .pattern-cards { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+    .icon-rows, .step-cards { grid-template-columns: 1fr; }
+    .prompt-playbook { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+    .card,
+    .pattern-card,
+    .icon-row,
+    .step-card,
+    .prompt-card,
+    .arch-description,
+    .quiz-container,
+    .bug-challenge,
+    .file-tree,
+    .chat-window,
+    .flow-animation,
+    .dnd-container {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border-light);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+    }
+    .card,
+    .pattern-card,
+    .icon-row,
+    .step-card,
+    .prompt-card,
+    .arch-description,
+    .quiz-container,
+    .bug-challenge,
+    .chat-window,
+    .flow-animation,
+    .dnd-container {
+      padding: var(--space-6);
+    }
+    .hero-stage {
+      position: relative;
+      min-height: 320px;
+      overflow: hidden;
+    }
+    .hero-stage::before,
+    .hero-stage::after {
+      content: "";
+      position: absolute;
+      border-radius: 50%;
+      inset: auto;
+    }
+    .hero-stage::before {
+      width: 260px;
+      height: 260px;
+      top: -80px;
+      right: -50px;
+      background: radial-gradient(circle, rgba(42, 123, 155, 0.18), transparent 70%);
+    }
+    .hero-stage::after {
+      width: 180px;
+      height: 180px;
+      left: -30px;
+      bottom: -60px;
+      background: radial-gradient(circle, rgba(212, 168, 67, 0.16), transparent 70%);
+    }
+    .hero-stack {
+      position: relative;
+      display: grid;
+      gap: var(--space-4);
+    }
+    .floating-card {
+      padding: var(--space-5);
+      border-radius: var(--radius-md);
+      background: rgba(255,255,255,0.92);
+      border: 1px solid var(--color-border-light);
+      width: min(100%, 360px);
+      box-shadow: var(--shadow-md);
+    }
+    .floating-card:nth-child(2) { margin-left: auto; }
+    .floating-card:nth-child(3) { margin-left: 2rem; }
+    .eyebrow {
+      display: inline-block;
+      padding: 0.15rem 0.5rem;
+      border-radius: var(--radius-full);
+      background: var(--color-accent-light);
+      color: var(--color-accent);
+      font-size: var(--text-xs);
+      font-family: var(--font-mono);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .mini-title {
+      margin: var(--space-3) 0 var(--space-2);
+      font-family: var(--font-display);
+      font-size: var(--text-xl);
+    }
+    .mini-text,
+    .card p,
+    .pattern-card p,
+    .icon-row p,
+    .step-card p,
+    .prompt-card p {
+      margin: 0;
+      color: var(--color-text-secondary);
+      line-height: var(--leading-normal);
+    }
+    .term {
+      border-bottom: 1.5px dashed var(--color-accent-muted);
+      cursor: pointer;
+    }
+    .term.active,
+    .term:hover {
+      color: var(--color-accent);
+      border-bottom-color: var(--color-accent);
+    }
+    .term-tooltip {
+      position: fixed;
+      width: min(320px, calc(100vw - 16px));
+      padding: var(--space-3) var(--space-4);
+      border-radius: var(--radius-sm);
+      background: var(--color-bg-code);
+      color: #cdd6f4;
+      box-shadow: var(--shadow-lg);
+      font-size: var(--text-sm);
+      line-height: var(--leading-normal);
+      opacity: 0;
+      z-index: 2000;
+      pointer-events: none;
+      transition: opacity var(--duration-fast);
+    }
+    .term-tooltip.visible { opacity: 1; }
+    .translation-block {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      overflow: hidden;
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+    }
+    .translation-code {
+      position: relative;
+      padding: var(--space-6);
+      background: var(--color-bg-code);
+      color: #cdd6f4;
+      font-size: var(--text-sm);
+      line-height: 1.7;
+    }
+    .translation-english {
+      position: relative;
+      padding: var(--space-6);
+      background: var(--color-surface-warm);
+      border-left: 3px solid var(--color-accent);
+    }
+    .translation-label {
+      position: absolute;
+      top: var(--space-2);
+      right: var(--space-3);
+      font-size: var(--text-xs);
+      letter-spacing: 0.08em;
+      opacity: 0.55;
+      font-family: var(--font-mono);
+    }
+    .translation-lines {
+      display: grid;
+      gap: var(--space-3);
+      padding-top: var(--space-4);
+    }
+    .tl {
+      margin: 0;
+      color: var(--color-text-secondary);
+      font-size: var(--text-sm);
+    }
+    .callout {
+      display: flex;
+      gap: var(--space-4);
+      padding: var(--space-5);
+      border-left: 4px solid var(--color-accent);
+      border-radius: var(--radius-md);
+      background: var(--color-accent-light);
+    }
+    .callout.warning {
+      border-left-color: var(--color-error);
+      background: var(--color-error-light);
+    }
+    .callout.info {
+      border-left-color: var(--color-info);
+      background: var(--color-info-light);
+    }
+    .callout-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(255,255,255,0.72);
+      font-size: 1.2rem;
+    }
+    .callout p { margin: 0.35rem 0 0; color: var(--color-text-secondary); }
+    .step-card,
+    .icon-row { display: flex; gap: var(--space-4); align-items: flex-start; }
+    .step-num,
+    .icon-circle {
+      width: 40px;
+      height: 40px;
+      flex-shrink: 0;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: 700;
+      background: var(--color-accent);
+    }
+    .pattern-title,
+    .prompt-title {
+      margin: var(--space-3) 0 var(--space-2);
+      font-family: var(--font-display);
+      font-size: var(--text-xl);
+    }
+    .file-tree {
+      padding: var(--space-6);
+      font-family: var(--font-mono);
+      font-size: var(--text-sm);
+    }
+    .ft-folder,
+    .ft-file {
+      border-left: 2px solid var(--color-border-light);
+      margin-left: var(--space-4);
+      padding: var(--space-2) var(--space-3);
+    }
+    .ft-name { font-weight: 600; color: var(--color-accent); }
+    .ft-desc {
+      display: block;
+      margin-top: 0.15rem;
+      font-family: var(--font-body);
+      color: var(--color-text-secondary);
+      font-size: var(--text-xs);
+    }
+    .arch-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: var(--space-4);
+    }
+    .flow-actors {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--space-4);
+      align-items: center;
+    }
+    .flow-actor {
+      position: relative;
+      text-align: center;
+      padding: var(--space-4);
+      border-radius: var(--radius-md);
+      border: 1px solid var(--color-border);
+      background: linear-gradient(180deg, rgba(255,255,255,0.95), rgba(245,240,232,0.8));
+      transition: transform var(--duration-fast), box-shadow var(--duration-fast), border-color var(--duration-fast);
+    }
+    .flow-actor.active {
+      transform: translateY(-2px);
+      border-color: var(--color-accent);
+      box-shadow: 0 0 0 4px rgba(42, 123, 155, 0.12);
+    }
+    .flow-actor-icon {
+      width: 48px;
+      height: 48px;
+      margin: 0 auto var(--space-3);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: 700;
+      background: var(--color-accent);
+    }
+    .flow-step-label {
+      min-height: 4.5rem;
+      margin-top: var(--space-5);
+      padding: var(--space-4);
+      border-radius: var(--radius-md);
+      background: var(--color-surface-warm);
+      color: var(--color-text-secondary);
+      border: 1px dashed var(--color-border);
+    }
+    .flow-controls {
+      display: flex;
+      gap: var(--space-3);
+      flex-wrap: wrap;
+      margin-top: var(--space-4);
+    }
+    .ui-btn {
+      appearance: none;
+      border: 1px solid var(--color-border);
+      background: var(--color-surface);
+      border-radius: var(--radius-full);
+      padding: 0.7rem 1rem;
+      font: inherit;
+      cursor: pointer;
+      transition: transform var(--duration-fast), border-color var(--duration-fast), background var(--duration-fast);
+    }
+    .ui-btn:hover {
+      transform: translateY(-1px);
+      border-color: var(--color-accent);
+      background: var(--color-accent-light);
+    }
+    .quiz-container {
+      display: grid;
+      gap: var(--space-5);
+    }
+    .quiz-question-block {
+      display: grid;
+      gap: var(--space-3);
+      padding: var(--space-4);
+      border-radius: var(--radius-md);
+      background: var(--color-surface-warm);
+      border: 1px solid var(--color-border-light);
+    }
+    .quiz-question {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: var(--text-lg);
+    }
+    .quiz-options {
+      display: grid;
+      gap: var(--space-3);
+    }
+    .quiz-option {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      width: 100%;
+      text-align: left;
+      padding: var(--space-3) var(--space-4);
+      border: 2px solid var(--color-border);
+      border-radius: var(--radius-md);
+      background: var(--color-surface);
+      cursor: pointer;
+      transition: border-color var(--duration-fast), background var(--duration-fast);
+      font: inherit;
+    }
+    .quiz-option:hover { border-color: var(--color-accent-muted); }
+    .quiz-option.selected { border-color: var(--color-accent); background: var(--color-accent-light); }
+    .quiz-option.correct { border-color: var(--color-success); background: var(--color-success-light); }
+    .quiz-option.incorrect { border-color: var(--color-error); background: var(--color-error-light); }
+    .quiz-option-radio {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+      border-radius: 50%;
+      border: 2px solid var(--color-border);
+    }
+    .quiz-option.selected .quiz-option-radio,
+    .quiz-option.correct .quiz-option-radio {
+      border-color: currentColor;
+      background: currentColor;
+      box-shadow: inset 0 0 0 3px white;
+    }
+    .quiz-feedback {
+      display: none;
+      padding: var(--space-3) var(--space-4);
+      border-radius: var(--radius-md);
+      font-size: var(--text-sm);
+      line-height: var(--leading-normal);
+    }
+    .quiz-feedback.show { display: block; }
+    .quiz-feedback.success { background: var(--color-success-light); color: var(--color-success); }
+    .quiz-feedback.error { background: var(--color-error-light); color: var(--color-error); }
+    .quiz-overall-feedback {
+      min-height: 1.5rem;
+      color: var(--color-text-secondary);
+      font-size: var(--text-sm);
+    }
+    .scenario-box {
+      padding: var(--space-4);
+      border-radius: var(--radius-md);
+      background: var(--color-info-light);
+      border-left: 4px solid var(--color-info);
+      color: var(--color-text-secondary);
+    }
+    .arch-component {
+      padding: var(--space-4);
+      border-radius: var(--radius-md);
+      border: 1px solid var(--color-border);
+      background: var(--color-surface);
+      cursor: pointer;
+      transition: transform var(--duration-fast), border-color var(--duration-fast);
+    }
+    .arch-component:hover,
+    .arch-component.active {
+      transform: translateY(-2px);
+      border-color: var(--color-accent);
+    }
+    .arch-kicker {
+      display: block;
+      margin-bottom: var(--space-2);
+      color: var(--color-text-muted);
+      font-size: var(--text-xs);
+      font-family: var(--font-mono);
+      text-transform: uppercase;
+    }
+    .animate-in {
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity var(--duration-slow) var(--ease-out), transform var(--duration-slow) var(--ease-out);
+    }
+    .animate-in.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    @media (max-width: 900px) {
+      .hero-grid,
+      .translation-block,
+      .arch-grid,
+      .flow-actors { grid-template-columns: 1fr; }
+      .translation-english { border-left: none; border-top: 3px solid var(--color-accent); }
+    }
+    @media (max-width: 640px) {
+      :root {
+        --text-4xl: 1.7rem;
+        --text-5xl: 2.2rem;
+        --text-6xl: 2.7rem;
+      }
+      .module { padding-inline: var(--space-4); }
+      .nav-title { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <nav class="nav">
+    <div class="progress-bar" id="progress-bar"></div>
+    <div class="nav-inner">
+      <span class="nav-title">DreamScope Backend · Codebase to Course</span>
+      <div class="nav-dots" aria-label="课程导航">
+        <button class="nav-dot" data-target="module-1" title="01 入口旅程"></button>
+        <button class="nav-dot" data-target="module-2" title="02 角色分工"></button>
+        <button class="nav-dot" data-target="module-3" title="03 Agent 循环"></button>
+        <button class="nav-dot" data-target="module-4" title="04 外部世界"></button>
+        <button class="nav-dot" data-target="module-5" title="05 聪明技巧"></button>
+        <button class="nav-dot" data-target="module-6" title="06 排错与提示词"></button>
+      </div>
+    </div>
+  </nav>
+
+  <section class="module" id="module-1">
+    <div class="module-content">
+      <header class="module-header animate-in">
+        <span class="module-number">01</span>
+        <h1 class="module-title">一次“开始解析”背后，后端在忙什么</h1>
+        <p class="module-subtitle">这不是普通 CRUD 后端。DreamScope 把梦境文本、知识检索、Agent 推理、会话记忆和实时流式输出缝成了一条连续旅程。</p>
+      </header>
+
+      <section class="screen">
+        <div class="hero-grid">
+          <div class="card hero-stage animate-in">
+            <span class="eyebrow">你会先看到什么</span>
+            <h2 class="mini-title">用户视角：像在和一个会查资料的梦境分析师对话</h2>
+            <p class="mini-text">用户写下梦境，点击开始解析，前端收到一串串 <span class="term" data-definition="SSE 是服务器持续往浏览器推送消息的一种方式。可以把它想成后端开着一根只往前端说话的直播话筒。">SSE</span> 事件，页面边接收边显示。</p>
+            <div class="hero-stack" style="margin-top:2rem;">
+              <div class="floating-card">
+                <span class="eyebrow">输入</span>
+                <strong>梦境文本</strong>
+                <p class="mini-text">标题、正文、情绪标签、日期。</p>
+              </div>
+              <div class="floating-card">
+                <span class="eyebrow">处理中</span>
+                <strong>Agent 调工具</strong>
+                <p class="mini-text">先抓象征，再检索知识，再生成多学派解释。</p>
+              </div>
+              <div class="floating-card">
+                <span class="eyebrow">输出</span>
+                <strong>逐段流式返回</strong>
+                <p class="mini-text">前端不用等整篇文章一次性生成完。</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="pattern-cards animate-in">
+            <div class="pattern-card">
+              <span class="eyebrow">产品价值</span>
+              <h3 class="pattern-title">多流派并行</h3>
+              <p>同一个梦，允许弗洛伊德、拉康、周公解梦从不同理论切面解释。</p>
+            </div>
+            <div class="pattern-card">
+              <span class="eyebrow">工程价值</span>
+              <h3 class="pattern-title">能追问</h3>
+              <p>解析不是一次性结果，而是进入会话，后面还能继续问。</p>
+            </div>
+            <div class="pattern-card">
+              <span class="eyebrow">架构价值</span>
+              <h3 class="pattern-title">带记忆</h3>
+              <p>系统会补上画像、历史摘要、长期记忆和媒体记忆，而不是每次都从零开始。</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="screen animate-in">
+        <h2 class="screen-heading">把用户动作拆成 5 步</h2>
+        <p class="lede">把它想成寄一封需要“边写边播报进度”的挂号信。每一站都留下痕迹，所以后面才能搜索、回看和追问。</p>
+        <div class="step-cards">
+          <div class="step-card"><div class="step-num">1</div><div><strong>梦境先被保存</strong><p>`DreamService` 负责把标题、正文、情绪标签落到数据库。</p></div></div>
+          <div class="step-card"><div class="step-num">2</div><div><strong>解析会新建一段会话</strong><p>不是只存最终答案，而是先生成 `conversation`，给后面所有消息一个容器。</p></div></div>
+          <div class="step-card"><div class="step-num">3</div><div><strong>Agent 开始循环推理</strong><p>模型先想，再决定要不要调用工具，而不是硬编码死流程。</p></div></div>
+          <div class="step-card"><div class="step-num">4</div><div><strong>工具结果被持久化</strong><p>象征提取、知识检索、最终回答都会变成消息历史。</p></div></div>
+          <div class="step-card"><div class="step-num">5</div><div><strong>浏览器持续收流</strong><p>`AgentController` 把事件逐条写回响应，前端边收边渲染。</p></div></div>
+        </div>
+      </section>
+
+      <section class="screen animate-in">
+        <h2 class="screen-heading">逐步播放：一条解析请求怎么在系统里穿行</h2>
+        <div class="flow-animation" id="flow-1">
+          <div class="flow-actors">
+            <div class="flow-actor" data-flow-actor="frontend"><div class="flow-actor-icon" style="background:var(--color-actor-1);">UI</div><strong>前端</strong><p class="mini-text">发起解析请求</p></div>
+            <div class="flow-actor" data-flow-actor="agent"><div class="flow-actor-icon" style="background:var(--color-actor-2);">AG</div><strong>AgentController</strong><p class="mini-text">建立 SSE 通道</p></div>
+            <div class="flow-actor" data-flow-actor="tools"><div class="flow-actor-icon" style="background:var(--color-actor-3);">TL</div><strong>Agent + Tools</strong><p class="mini-text">调用模型和工具</p></div>
+            <div class="flow-actor" data-flow-actor="db"><div class="flow-actor-icon" style="background:var(--color-actor-5);">DB</div><strong>数据库</strong><p class="mini-text">保存消息和会话</p></div>
+          </div>
+          <div class="flow-step-label" id="flow-1-label">点击“下一步”，看一次解析从请求到落库再到流式返回的轨迹。</div>
+          <div class="flow-controls">
+            <button class="ui-btn" onclick="flowNext('flow-1')">下一步</button>
+            <button class="ui-btn" onclick="flowReset('flow-1')">重来</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="screen animate-in">
+        <h2 class="screen-heading">真实代码：后端怎么把结果“直播”给前端</h2>
+        <div class="translation-block">
+          <div class="translation-code">
+            <span class="translation-label">CODE</span>
+            <pre><code class="ts-snippet">private async writeEventStream(
+  response: Response,
+  stream: AsyncIterable&lt;AgentEventDto&gt;,
+): Promise&lt;void&gt; {
+  response.setHeader('Content-Type', 'text/event-stream; charset=utf-8');
+  response.setHeader('Cache-Control', 'no-cache, no-transform');
+  response.setHeader('Connection', 'keep-alive');
+  response.flushHeaders();
+
+  try {
+    for await (const event of stream) {
+      response.write(`data: ${JSON.stringify(event)}\n\n`);
+    }</code></pre>
+          </div>
+          <div class="translation-english">
+            <span class="translation-label">PLAIN ENGLISH</span>
+            <div class="translation-lines">
+              <p class="tl">这个函数不是“等全部算完再返回”，而是先把响应切成持续推送模式。</p>
+              <p class="tl">三行 `setHeader` 的作用像告诉浏览器：“别关，我接下来会一直发消息给你。”</p>
+              <p class="tl">`for await` 是关键。它一边等新事件出现，一边立刻把事件写出去。</p>
+              <p class="tl">所以前端才能看到 thinking、tool_call、token、done 这些阶段，而不是只看到最终一坨文本。</p>
+            </div>
+          </div>
+        </div>
+        <div class="callout">
+          <div class="callout-icon">💡</div>
+          <div>
+            <strong>为什么这对 vibe coder 很重要</strong>
+            <p>当你以后让 AI “把普通接口改成流式响应”时，你已经知道核心不是前端动画，而是服务端愿不愿意一条条写事件。</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="screen animate-in" id="quiz-module-1">
+        <h2 class="screen-heading">模块测验：如果你要让“解析中间状态”显示在页面上，先改哪一层？</h2>
+        <div class="quiz-container">
+          <div class="quiz-question-block" data-correct="b" data-explanation-correct="对。关键在服务端是否按事件持续写出，而不是只在前端做加载动画。" data-explanation-wrong="不对。前端可以做动画，但如果后端没有持续发送事件，页面拿不到真正的中间状态。">
+            <div class="scenario-box">场景：产品希望用户能看到“正在提取象征”“正在检索知识”“正在生成总结”这些实时状态。</div>
+            <h3 class="quiz-question">你会最先把注意力放在哪里？</h3>
+            <div class="quiz-options">
+              <button class="quiz-option" data-value="a" onclick="selectOption(this)"><span class="quiz-option-radio"></span><span>先改 CSS，让 loading 更丝滑</span></button>
+              <button class="quiz-option" data-value="b" onclick="selectOption(this)"><span class="quiz-option-radio"></span><span>先确认后端是否通过 SSE 输出阶段性事件</span></button>
+              <button class="quiz-option" data-value="c" onclick="selectOption(this)"><span class="quiz-option-radio"></span><span>先把最终回答拆成更多段落</span></button>
+            </div>
+            <div class="quiz-feedback"></div>
+          </div>
+          <div>
+            <button class="ui-btn" onclick="checkQuiz('quiz-module-1')">检查答案</button>
+            <button class="ui-btn" onclick="resetQuiz('quiz-module-1')">重做</button>
+          </div>
+          <div class="quiz-overall-feedback"></div>
+        </div>
+      </section>
+    </div>
+  </section>
+
+  <section class="module" id="module-2">
+    <div class="module-content">
+      <header class="module-header animate-in">
+        <span class="module-number">02</span>
+        <h1 class="module-title">认识演员表：谁在负责什么</h1>
+        <p class="module-subtitle">好的后端像舞台剧，不是所有角色都抢着说台词。DreamScope 里，模块分工非常清楚。</p>
+      </header>
+
+      <section class="screen animate-in">
+        <h2 class="screen-heading">先看目录，比读一堆说明更快</h2>
+        <div class="file-tree">
+          <div class="ft-folder"><span class="ft-name">src/main.ts</span><span class="ft-desc">应用总入口，挂全局规则和 Swagger。</span></div>
+          <div class="ft-folder"><span class="ft-name">src/app.module.ts</span><span class="ft-desc">把所有业务模块接进 NestJS 容器。</span></div>
+          <div class="ft-folder"><span class="ft-name">src/modules/auth/</span><span class="ft-desc">注册、登录、双 Token、Cookie 刷新。</span></div>
+          <div class="ft-folder"><span class="ft-name">src/modules/dream/</span><span class="ft-desc">梦境记录的 CRUD 与象征回写。</span></div>
+          <div class="ft-folder"><span class="ft-name">src/modules/conversation/</span><span class="ft-desc">会话和消息历史，是后续追问的地基。</span></div>
+          <div class="ft-folder"><span class="ft-name">src/modules/agent/</span><span class="ft-desc">核心 Agent 循环、工具注册、SSE 输出。</span></div>
+          <div class="ft-folder"><span class="ft-name">src/modules/knowledge/</span><span class="ft-desc"><span class="term" data-definition="RAG 是先查资料再让模型回答。你可以把它理解成给模型临时塞一本只跟当前问题有关的参考书。">RAG</span> 检索：BM25、向量检索、融合。</span></div>
+          <div class="ft-folder"><span class="ft-name">src/modules/memory/</span><span class="ft-desc">用户画像、长期记忆、摘要、媒体记忆。</span></div>
+          <div class="ft-folder"><span class="ft-name">src/modules/search/</span><span class="ft-desc">搜索、统计、导出、日历视图。</span></div>
+        </div>
+      </section>
+
+      <section class="screen animate-in">
+        <h2 class="screen-heading">点击组件，看它在整场戏里扮演什么</h2>
+        <div class="arch-grid">
+          <button class="arch-component" data-desc="main.ts 像剧院大门。所有请求先经过这里统一挂上的验证、异常处理、响应包装和跨域规则。"><span class="arch-kicker">入口</span><strong>main.ts</strong></button>
+          <button class="arch-component" data-desc="AppModule 像总配电箱。它不做业务，但决定哪些模块接上电，哪些服务能互相注入。"><span class="arch-kicker">装配</span><strong>AppModule</strong></button>
+          <button class="arch-component" data-desc="DreamService 是梦境仓库管理员，负责增删改查和把象征列表回写到梦境记录。"><span class="arch-kicker">业务</span><strong>DreamService</strong></button>
+          <button class="arch-component" data-desc="ConversationService 是消息档案员。它把 user、assistant、tool 消息统一存起来，后面搜索和追问都靠它。"><span class="arch-kicker">业务</span><strong>ConversationService</strong></button>
+          <button class="arch-component" data-desc="AgentService 是导演。它决定什么时候问模型、什么时候调工具、什么时候结束。"><span class="arch-kicker">核心</span><strong>AgentService</strong></button>
+          <button class="arch-component" data-desc="RetrievalService 负责从知识库把相关理论片段捞出来，不让模型瞎编。"><span class="arch-kicker">知识</span><strong>RetrievalService</strong></button>
+          <button class="arch-component" data-desc="AuthService 负责登录和 Token 生命周期。它关注安全，不掺和梦境业务。"><span class="arch-kicker">安全</span><strong>AuthService</strong></button>
+          <button class="arch-component" data-desc="ContextRetrievalService 负责给会话补记忆，把用户画像、摘要、长期记忆和媒体线索一起打包。"><span class="arch-kicker">记忆</span><strong>ContextRetrievalService</strong></button>
+        </div>
+        <div class="arch-description" id="arch-desc">先点一个组件。你会看到它的职责，而不是只看到文件名。</div>
+      </section>
+
+      <section class="screen animate-in">
+        <h2 class="screen-heading">真实代码：入口文件如何给全应用立规矩</h2>
+        <div class="translation-block">
+          <div class="translation-code">
+            <span class="translation-label">CODE</span>
+            <pre><code class="ts-snippet">// 全局前缀：所有接口以 /api 开头
+app.setGlobalPrefix('api');
+
+// Cookie 解析中间件：让 req.cookies 可用（refresh_token 通过 HttpOnly Cookie 传输）
+app.use(cookieParser());
+
+// 全局验证管道：自动校验 DTO 中的 class-validator 装饰器
+app.useGlobalPipes(
+  new ValidationPipe({
+    whitelist: true, // 自动剥离 DTO 中未定义的字段（防止恶意字段注入）
+    forbidNonWhitelisted: true, // 如果有未定义字段直接报错
+    transform: true, // 自动类型转换（比如 string → number）</code></pre>
+          </div>
+          <div class="translation-english">
+            <span class="translation-label">PLAIN ENGLISH</span>
+            <div class="translation-lines">
+              <p class="tl">这几行像给整栋楼装门禁和安检，不是给某个房间单独加锁。</p>
+              <p class="tl">`/api` 前缀让接口地址统一；前端和文档都更好记。</p>
+              <p class="tl"><span class="term" data-definition="DTO 是数据传输对象。它像一张表格，明确允许哪些字段进来、哪些字段不该出现。">DTO</span> 验证管道会自动拦脏数据，所以后面业务服务不用每次重新手写 if 判断。</p>
+              <p class="tl">这就是“把共性规则放到入口层”的经典做法。以后你让 AI 加全局限流、日志、追踪，也应该优先想到这里。</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="screen animate-in" id="quiz-module-2">
+        <h2 class="screen-heading">模块测验：新功能该放哪</h2>
+        <div class="quiz-container">
+          <div class="quiz-question-block" data-correct="c" data-explanation-correct="对。只要需求是“给对话前补上下文”，最自然的位置就是记忆检索编排层。" data-explanation-wrong="不对。这种需求不是入口规则，也不是认证逻辑，而是会话上下文拼装问题。">
+            <div class="scenario-box">场景：你要新增“用户最近一次上传图片的 OCR 文本也参与追问回答”。</div>
+            <h3 class="quiz-question">最应该先检查哪个模块？</h3>
+            <div class="quiz-options">
+              <button class="quiz-option" data-value="a" onclick="selectOption(this)"><span class="quiz-option-radio"></span><span>`main.ts` 全局入口</span></button>
+              <button class="quiz-option" data-value="b" onclick="selectOption(this)"><span class="quiz-option-radio"></span><span>`auth/` 认证模块</span></button>
+              <button class="quiz-option" data-value="c" onclick="selectOption(this)"><span class="quiz-option-radio"></span><span>`memory/services/context-retrieval.service.ts`</span></button>
+            </div>
+            <div class="quiz-feedback"></div>
+          </div>
+          <div>
+            <button class="ui-btn" onclick="checkQuiz('quiz-module-2')">检查答案</button>
+            <button class="ui-btn" onclick="resetQuiz('quiz-module-2')">重做</button>
+          </div>
+          <div class="quiz-overall-feedback"></div>
+        </div>
+      </section>
+    </div>
+  </section>
+
+  <section class="module" id="module-3">
+    <div class="module-content">
+      <header class="module-header animate-in">
+        <span class="module-number">03</span>
+        <h1 class="module-title">Agent 不是魔法，它是一轮轮“想一想，要不要叫工具”</h1>
+        <p class="module-subtitle">把它想成一个总导演。导演不会自己干完所有活，而是根据场景叫灯光、道具、资料员和旁白上场。</p>
+      </header>
+
+      <section class="screen animate-in">
+        <h2 class="screen-heading">点击播放，看看一次解析的群聊现场</h2>
+        <div class="chat-window">
+          <div id="chat-messages">
+            <div class="icon-row chat-message" data-sender="actor-1" style="display:none;"><div class="icon-circle" style="background:var(--color-actor-1);">U</div><div><strong>用户消息</strong><p>“这是我的梦境原文，请帮我解析。”</p></div></div>
+            <div class="icon-row chat-message" data-sender="actor-2" style="display:none;"><div class="icon-circle" style="background:var(--color-actor-2);">A</div><div><strong>Agent</strong><p>先别急着写答案，先提取象征，再决定要不要查知识库。</p></div></div>
+            <div class="icon-row chat-message" data-sender="actor-3" style="display:none;"><div class="icon-circle" style="background:var(--color-actor-3);">T</div><div><strong>symbol_extract</strong><p>从梦境里找出飞行、下坠、水、追逐这些核心意象。</p></div></div>
+            <div class="icon-row chat-message" data-sender="actor-4" style="display:none;"><div class="icon-circle" style="background:var(--color-actor-4);">K</div><div><strong>knowledge_search</strong><p>按意象和学派去知识库里捞理论片段。</p></div></div>
+            <div class="icon-row chat-message" data-sender="actor-5" style="display:none;"><div class="icon-circle" style="background:var(--color-actor-5);">M</div><div><strong>school_interpret</strong><p>根据检索结果生成分学派解析，再交给 summary 做最后整合。</p></div></div>
+            <div class="icon-row chat-message" data-sender="actor-2" style="display:none;"><div class="icon-circle" style="background:var(--color-actor-2);">A</div><div><strong>Agent</strong><p>现在可以把最终文本分块写回前端，也把消息存入会话历史。</p></div></div>
+          </div>
+          <div class="callout info" style="margin-top:1rem;">
+            <div class="callout-icon">🧭</div>
+            <div>
+              <strong>观察重点</strong>
+              <p>DreamScope 的关键不是“用到了大模型”，而是把大模型放进了一个可控的工作流里。这样你才能对 AI 说“新增一个工具”，而不是“让模型更聪明一点”。</p>
+            </div>
+          </div>
+          <div style="display:flex;gap:0.75rem;flex-wrap:wrap;margin-top:1rem;">
+            <button class="arch-component" style="flex:0 0 auto;" onclick="playChatNext()">下一条</button>
+            <button class="arch-component" style="flex:0 0 auto;" onclick="playChatAll()">播放全部</button>
+            <button class="arch-component" style="flex:0 0 auto;" onclick="resetChat()">重播</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="screen animate-in">
+        <h2 class="screen-heading">真实代码：Agent 如何判断“继续调用工具”还是“收尾输出”</h2>
+        <div class="translation-block">
+          <div class="translation-code">
+            <span class="translation-label">CODE</span>
+            <pre><code class="ts-snippet">const response = await this.aiService.chat(messages, {
+  temperature: 0.2,
+  maxTokens: 1500,
+  tools: this.toolRegistry.toOpenAITools(),
+});
+
+usage = this.accumulateUsage(usage, response.usage, 0);
+
+if (response.toolCalls && response.toolCalls.length &gt; 0) {
+  messages.push({
+    role: 'assistant',
+    content: response.content.length &gt; 0 ? response.content : null,
+    toolCalls: response.toolCalls,
+  });</code></pre>
+          </div>
+          <div class="translation-english">
+            <span class="translation-label">PLAIN ENGLISH</span>
+            <div class="translation-lines">
+              <p class="tl">Agent 先把当前上下文交给模型，并把“你可以调用哪些工具”一并告诉它。</p>
+              <p class="tl">如果模型回来的不是纯文本，而是 `toolCalls`，说明它在说：“先让我借几个工具。”</p>
+              <p class="tl">这时系统不会立刻把答案发给用户，而是把这轮 assistant 消息接回历史里，准备进入下一轮。</p>
+              <p class="tl">这就是 <span class="term" data-definition="ReAct 是一种让模型在回答前先推理、再决定是否调用工具的模式。它不是单次问答，而是一个会循环的思考流程。">ReAct</span> 风格循环的核心感觉。</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="screen animate-in">
+        <h2 class="screen-heading">你以后该怎么指挥 AI 改这里</h2>
+        <div class="prompt-playbook">
+          <div class="prompt-card">
+            <span class="eyebrow">新增能力</span>
+            <h3 class="prompt-title">“加一个新工具”</h3>
+            <p>比起说“优化解析”，更准确的命令是：“新增 `emotion_classifier` 工具，注册到 `ToolRegistry`，并允许 Agent 在解析前调用。”</p>
+          </div>
+          <div class="prompt-card">
+            <span class="eyebrow">查主流程</span>
+            <h3 class="prompt-title">“从接口一路追到消息落库”</h3>
+            <p>这会逼 AI 沿 `AgentController → AgentService → ConversationService` 真正 trace，而不是只讲概念。</p>
+          </div>
+          <div class="prompt-card">
+            <span class="eyebrow">减少幻觉</span>
+            <h3 class="prompt-title">“别改返回协议”</h3>
+            <p>如果前端依赖 SSE 事件结构，就应该明确说“保留 thinking/tool_call/token/done 事件语义”。</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="screen animate-in" id="quiz-module-3">
+        <h2 class="screen-heading">模块测验：Agent 卡住时，你要追哪条线</h2>
+        <div class="quiz-container">
+          <div class="quiz-question-block" data-correct="a" data-explanation-correct="对。先看模型是否返回了 toolCalls，再看参数解析和工具执行结果，这是 Agent 循环的关键岔路口。" data-explanation-wrong="不够准。这里的问题核心不是数据库表结构，而是 ReAct 循环里模型和工具之间的交接。">
+            <div class="scenario-box">场景：前端一直显示 thinking，但没有最终答案。你怀疑 Agent 不断在循环里打转。</div>
+            <h3 class="quiz-question">第一步最值得查什么？</h3>
+            <div class="quiz-options">
+              <button class="quiz-option" data-value="a" onclick="selectOption(this)"><span class="quiz-option-radio"></span><span>`response.toolCalls` 是否反复出现，以及工具执行后有没有把结果推回 messages</span></button>
+              <button class="quiz-option" data-value="b" onclick="selectOption(this)"><span class="quiz-option-radio"></span><span>CSS 动画是否阻塞了渲染</span></button>
+              <button class="quiz-option" data-value="c" onclick="selectOption(this)"><span class="quiz-option-radio"></span><span>用户密码哈希是否正确</span></button>
+            </div>
+            <div class="quiz-feedback"></div>
+          </div>
+          <div>
+            <button class="ui-btn" onclick="checkQuiz('quiz-module-3')">检查答案</button>
+            <button class="ui-btn" onclick="resetQuiz('quiz-module-3')">重做</button>
+          </div>
+          <div class="quiz-overall-feedback"></div>
+        </div>
+      </section>
+    </div>
+  </section>
+
+  <section class="module" id="module-4">
+    <div class="module-content">
+      <header class="module-header animate-in">
+        <span class="module-number">04</span>
+        <h1 class="module-title">外部世界：数据库、知识检索、模型降级和安全</h1>
+        <p class="module-subtitle">一套 AI 后端真正难的部分，往往不是“把 prompt 写出来”，而是怎么跟外部系统打交道还不崩。</p>
+      </header>
+
+      <section class="screen animate-in">
+        <h2 class="screen-heading">DreamScope 的外部依赖像四个不同性格的合伙人</h2>
+        <div class="arch-grid">
+          <button class="arch-component" data-desc="PostgreSQL 存结构化业务数据。梦境、会话、消息、记忆条目都在这里。"><span class="arch-kicker">存储</span><strong>PostgreSQL</strong></button>
+          <button class="arch-component" data-desc="pgvector 让知识片段支持向量相似度搜索。它适合找“语义相近”，不只找完全相同的词。"><span class="arch-kicker">检索</span><strong>pgvector</strong></button>
+          <button class="arch-component" data-desc="多模型 Provider 让系统可以主模型失败时自动降级。"><span class="arch-kicker">AI</span><strong>Chat Providers</strong></button>
+          <button class="arch-component" data-desc="HttpOnly Cookie 负责保管 refresh token，减少前端脚本直接接触长生命周期凭证。"><span class="arch-kicker">安全</span><strong>Cookie + JWT</strong></button>
+        </div>
+      </section>
+
+      <section class="screen animate-in">
+        <h2 class="screen-heading">真实代码：为什么要把 BM25 和向量检索一起跑</h2>
+        <div class="translation-block">
+          <div class="translation-code">
+            <span class="translation-label">CODE</span>
+            <pre><code class="ts-snippet">// 1. 并行执行 BM25 和向量检索
+// 每路取 topK * 2 条，确保融合后有足够候选
+const retrievalTopK = topK * 2;
+
+const [bm25Results, vectorResults] = await Promise.all([
+  this.bm25Retriever.search(query, { ...options, topK: retrievalTopK }),
+  this.vectorRetriever.search(query, { ...options, topK: retrievalTopK }),
+]);
+
+// 2. RRF 融合
+const mergedResults = this.rrfFusion.merge(bm25Results, vectorResults);
+
+// 3. 返回 Top-K
+const finalResults = mergedResults.slice(0, topK);</code></pre>
+          </div>
+          <div class="translation-english">
+            <span class="translation-label">PLAIN ENGLISH</span>
+            <div class="translation-lines">
+              <p class="tl"><span class="term" data-definition="BM25 是一种关键词检索算法，擅长找精确词命中。你可以把它理解成“按字面意思翻书目录”。">BM25</span> 擅长抓准词，向量检索擅长抓近义意思，两者各有短板。</p>
+              <p class="tl">所以 DreamScope 让它们并行工作，而不是二选一。</p>
+              <p class="tl">先把候选放宽到 `topK * 2`，再做 RRF 融合，相当于先广撒网，再统一排序。</p>
+              <p class="tl">这类“多路召回 + 统一重排”是很多生产级搜索系统的常见套路。</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="screen animate-in">
+        <h2 class="screen-heading">真实代码：refresh token 为什么做成 `userId:randomHex`</h2>
+        <div class="translation-block">
+          <div class="translation-code">
+            <span class="translation-label">CODE</span>
+            <pre><code class="ts-snippet">const separatorIndex = rawRefreshToken.indexOf(':');
+if (separatorIndex === -1) {
+  throw new UnauthorizedException('refresh_token 格式无效');
+}
+const userId = rawRefreshToken.substring(0, separatorIndex);
+
+// 只查当前用户的未吊销 token，避免全表扫描
+const userTokens = await this.refreshTokenRepository.find({
+  where: { userId, revoked: false },
+  relations: ['user'],
+});
+
+let matched: RefreshToken | null = null;
+for (const token of userTokens) {
+  if (token.expiresAt &lt; new Date()) continue;
+  const isMatch = await bcrypt.compare(rawRefreshToken, token.tokenHash);</code></pre>
+          </div>
+          <div class="translation-english">
+            <span class="translation-label">PLAIN ENGLISH</span>
+            <div class="translation-lines">
+              <p class="tl">这里不是随便拼字符串，而是在为“刷新 token 时怎么快速定位数据库记录”做准备。</p>
+              <p class="tl">如果没有前缀 userId，就可能要拿着一串 token 去跟整张表逐条比对，速度会很差。</p>
+              <p class="tl">真正存库的是哈希值，不是原 token。本质上像只存指纹，不存原钥匙。</p>
+              <p class="tl">这就是安全和性能同时被照顾到的例子。</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="screen animate-in" id="quiz-module-4">
+        <h2 class="screen-heading">模块测验：面对“水”“追逐”这类短词时，为什么单用向量检索不稳</h2>
+        <div class="quiz-container">
+          <div class="quiz-question-block" data-correct="b" data-explanation-correct="对。短词和象征名称往往需要更强的字面命中，BM25 正好补上这块。" data-explanation-wrong="不对。问题不是向量检索完全没用，而是它对这类需要精确词命中的查询不够稳。">
+            <h3 class="quiz-question">最合理的解释是？</h3>
+            <div class="quiz-options">
+              <button class="quiz-option" data-value="a" onclick="selectOption(this)"><span class="quiz-option-radio"></span><span>向量检索只能用于英文</span></button>
+              <button class="quiz-option" data-value="b" onclick="selectOption(this)"><span class="quiz-option-radio"></span><span>语义相近不等于字面精确，短象征词更需要关键词召回补位</span></button>
+              <button class="quiz-option" data-value="c" onclick="selectOption(this)"><span class="quiz-option-radio"></span><span>因为 PostgreSQL 不支持向量字段</span></button>
+            </div>
+            <div class="quiz-feedback"></div>
+          </div>
+          <div>
+            <button class="ui-btn" onclick="checkQuiz('quiz-module-4')">检查答案</button>
+            <button class="ui-btn" onclick="resetQuiz('quiz-module-4')">重做</button>
+          </div>
+          <div class="quiz-overall-feedback"></div>
+        </div>
+      </section>
+    </div>
+  </section>
+
+  <section class="module" id="module-5">
+    <div class="module-content">
+      <header class="module-header animate-in">
+        <span class="module-number">05</span>
+        <h1 class="module-title">几个很值钱的小聪明</h1>
+        <p class="module-subtitle">这些点不一定最显眼，但正是它们让系统更像“能长期活下去的产品”，而不是只跑通 happy path 的 demo。</p>
+      </header>
+
+      <section class="screen animate-in">
+        <h2 class="screen-heading">把技巧和收益配对</h2>
+        <div class="dnd-container" id="match-game">
+          <div class="pattern-cards" style="margin-bottom:1rem;">
+            <div class="pattern-card"><strong>冗余 `dreamId` 到消息表</strong><p>不是最优雅，但很实用。</p></div>
+            <div class="pattern-card"><strong>会话摘要 + 长期记忆 + 媒体记忆</strong><p>让追问更像延续对话，不像重新开机。</p></div>
+            <div class="pattern-card"><strong>`pg_trgm` 中文子串搜索</strong><p>解决中文不像英文按空格分词的问题。</p></div>
+            <div class="pattern-card"><strong>象征回写失败不阻断主流程</strong><p>把辅助功能和核心链路分开。</p></div>
+          </div>
+          <div class="step-cards">
+            <div class="step-card"><div class="step-num">A</div><div><strong>搜索时少做多级 JOIN</strong><p>对应哪一个技巧？</p></div></div>
+            <div class="step-card"><div class="step-num">B</div><div><strong>中文关键字检索更自然</strong><p>对应哪一个技巧？</p></div></div>
+            <div class="step-card"><div class="step-num">C</div><div><strong>上下文更完整但 prompt 不至于无限膨胀</strong><p>对应哪一个技巧？</p></div></div>
+            <div class="step-card"><div class="step-num">D</div><div><strong>统计模块坏了，也别影响解析主路</strong><p>对应哪一个技巧？</p></div></div>
+          </div>
+          <div class="callout info" style="margin-top:1rem;">
+            <div class="callout-icon">🧩</div>
+            <div>
+              <strong>答案</strong>
+              <p>A 对应冗余 `dreamId`；B 对应 `pg_trgm`；C 对应上下文检索打包；D 对应异步回写不阻断。</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="screen animate-in">
+        <h2 class="screen-heading">真实代码：为什么消息里要冗余存 dreamId</h2>
+        <div class="translation-block">
+          <div class="translation-code">
+            <span class="translation-label">CODE</span>
+            <pre><code class="ts-snippet">// 自动填充冗余的 dreamId，避免搜索时多级 JOIN
+const conversation = await this.conversationRepository.findOne({
+  where: { id: data.conversationId },
+  select: ['id', 'dreamId'],
+});
+const message = this.messageRepository.create({
+  ...data,
+  dreamId: conversation?.dreamId ?? null,
+});</code></pre>
+          </div>
+          <div class="translation-english">
+            <span class="translation-label">PLAIN ENGLISH</span>
+            <div class="translation-lines">
+              <p class="tl">严格范式化数据库会说：message 只存 conversationId 就够了，dreamId 可以查出来。</p>
+              <p class="tl">但工程上更重要的问题是：以后搜索 assistant 消息时，要不要每次都绕很远去 join？</p>
+              <p class="tl">DreamScope 选择多存一个字段，换来后续查询更直接。</p>
+              <p class="tl">这是一种典型的“为了读性能和简单度，接受少量冗余”的现实主义决策。</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="screen animate-in">
+        <h2 class="screen-heading">真实代码：上下文不是只有聊天记录，还会同时拉四种记忆</h2>
+        <div class="translation-block">
+          <div class="translation-code">
+            <span class="translation-label">CODE</span>
+            <pre><code class="ts-snippet">const [profileContext, summary, memoryItems, mediaItems] = await Promise.all([
+  this.profileMemoryService.buildProfileContext(params.userId),
+  params.conversationId
+    ? this.conversationSummaryService.getByConversationId(
+        params.conversationId,
+      )
+    : Promise.resolve(null),
+  this.collectionMemoryService.searchMemory(
+    params.userId,
+    params.query ?? '',
+    5,
+  ),
+  this.mediaMemoryService.searchMediaMemories(
+    params.userId,
+    params.query ?? '',
+    3,
+  ),
+]);</code></pre>
+          </div>
+          <div class="translation-english">
+            <span class="translation-label">PLAIN ENGLISH</span>
+            <div class="translation-lines">
+              <p class="tl">这段代码像对话前的资料准备台，一次性把“你是谁、刚刚聊到哪、以前记住了什么、图片里有什么”都取回来。</p>
+              <p class="tl">注意它用的是 `Promise.all`，意思是四种上下文并行取，不要一个查完再查下一个。</p>
+              <p class="tl">这让“更聪明的对话”不会变成“更慢的对话”。</p>
+              <p class="tl">以后你让 AI 加新的上下文来源，最自然的位置就是这里。</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="screen animate-in" id="quiz-module-5">
+        <h2 class="screen-heading">模块测验：哪一种改法最像成熟系统</h2>
+        <div class="quiz-container">
+          <div class="quiz-question-block" data-correct="c" data-explanation-correct="对。成熟系统最关心主链路稳定，辅助链路能失败但不能把主功能拖死。" data-explanation-wrong="不够成熟。要么太理想化，要么把所有逻辑都塞回主流程里，容易牵一发而动全身。">
+            <div class="scenario-box">场景：象征统计、缓存刷新、摘要更新偶尔失败，但梦境解析主结果已经生成。</div>
+            <h3 class="quiz-question">更好的工程取向是？</h3>
+            <div class="quiz-options">
+              <button class="quiz-option" data-value="a" onclick="selectOption(this)"><span class="quiz-option-radio"></span><span>只要有一个辅助步骤失败，就整体回滚，让用户重试</span></button>
+              <button class="quiz-option" data-value="b" onclick="selectOption(this)"><span class="quiz-option-radio"></span><span>把所有辅助逻辑移到前端执行</span></button>
+              <button class="quiz-option" data-value="c" onclick="selectOption(this)"><span class="quiz-option-radio"></span><span>主解析成功即返回，辅助链路记录告警并尽量异步补偿</span></button>
+            </div>
+            <div class="quiz-feedback"></div>
+          </div>
+          <div>
+            <button class="ui-btn" onclick="checkQuiz('quiz-module-5')">检查答案</button>
+            <button class="ui-btn" onclick="resetQuiz('quiz-module-5')">重做</button>
+          </div>
+          <div class="quiz-overall-feedback"></div>
+        </div>
+      </section>
+    </div>
+  </section>
+
+  <section class="module" id="module-6">
+    <div class="module-content">
+      <header class="module-header animate-in">
+        <span class="module-number">06</span>
+        <h1 class="module-title">当它出问题时，你该先怀疑哪里</h1>
+        <p class="module-subtitle">理解架构的真正收益，不是“会背文件名”，而是你知道哪里最可能出事，以及该怎么给 AI 下更专业的指令。</p>
+      </header>
+
+      <section class="screen animate-in">
+        <h2 class="screen-heading">找出这个风险点</h2>
+        <div class="bug-challenge">
+          <p class="lede">场景：流式输出已经开始，主模型突然失败。下面哪一行说明“这时不能再偷偷切备用模型了”？</p>
+          <div class="file-tree" style="margin-top:1rem;">
+            <div class="ft-file bug-line" onclick="checkBugLine(this,false)"><span class="ft-name">if (controller.signal.aborted) {</span><span class="ft-desc">超时检测。</span></div>
+            <div class="ft-file bug-line bug-target" onclick="checkBugLine(this,true)"><span class="ft-name">if (hasYielded) {</span><span class="ft-desc">已经往前端写出一部分内容。</span></div>
+            <div class="ft-file bug-line" onclick="checkBugLine(this,false)"><span class="ft-name">yield { type: 'done', usage: ... }</span><span class="ft-desc">结束事件本身。</span></div>
+          </div>
+          <div id="bug-feedback" class="arch-description" style="margin-top:1rem;">点一行试试。</div>
+        </div>
+      </section>
+
+      <section class="screen animate-in">
+        <h2 class="screen-heading">给未来的自己一组更专业的提示词</h2>
+        <div class="prompt-playbook">
+          <div class="prompt-card">
+            <span class="eyebrow">排查 SSE</span>
+            <h3 class="prompt-title">“沿着 AgentController 的 writeEventStream 查事件类型和结束条件”</h3>
+            <p>这比说“前端没显示出来”更接近真正故障点。</p>
+          </div>
+          <div class="prompt-card">
+            <span class="eyebrow">改检索</span>
+            <h3 class="prompt-title">“调整 RetrievalService 的 topK 与融合策略，并解释对召回率的影响”</h3>
+            <p>你已经知道召回和排序是两个不同阶段，不会混着提。</p>
+          </div>
+          <div class="prompt-card">
+            <span class="eyebrow">改安全</span>
+            <h3 class="prompt-title">“保留 HttpOnly Cookie 方案，只优化 refresh token 查找和吊销逻辑”</h3>
+            <p>这能防止 AI 一激动把安全边界改没了。</p>
+          </div>
+          <div class="prompt-card">
+            <span class="eyebrow">扩记忆</span>
+            <h3 class="prompt-title">“在 ContextRetrievalService 新增一种上下文来源，并并行接入”</h3>
+            <p>这里的关键词是“并行接入”，不是随便塞进 prompt 字符串。</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="screen animate-in" id="quiz-module-6">
+        <h2 class="screen-heading">最终测验：你已经会怎样给 AI 下更像工程师的指令</h2>
+        <div class="quiz-container">
+          <div class="quiz-question-block" data-correct="b" data-explanation-correct="对。这种指令既指出了路径，也限制了不要误改的边界，最适合拿来驱动 AI coding agent。" data-explanation-wrong="还不够专业。泛泛而谈的问题会让 AI 漫无边际地改，容易误伤真正稳定的设计。">
+            <h3 class="quiz-question">下面哪句最像你学完这份课程后会说的话？</h3>
+            <div class="quiz-options">
+              <button class="quiz-option" data-value="a" onclick="selectOption(this)"><span class="quiz-option-radio"></span><span>“帮我优化一下后端，哪里都可以改。”</span></button>
+              <button class="quiz-option" data-value="b" onclick="selectOption(this)"><span class="quiz-option-radio"></span><span>“沿 `AgentController -> AgentService -> ConversationService` 追 SSE 事件流，保留现有事件协议，只修复中途失败后的收尾逻辑。”</span></button>
+              <button class="quiz-option" data-value="c" onclick="selectOption(this)"><span class="quiz-option-radio"></span><span>“感觉这里慢，随便缓存一下吧。”</span></button>
+            </div>
+            <div class="quiz-feedback"></div>
+          </div>
+          <div>
+            <button class="ui-btn" onclick="checkQuiz('quiz-module-6')">检查答案</button>
+            <button class="ui-btn" onclick="resetQuiz('quiz-module-6')">重做</button>
+          </div>
+          <div class="quiz-overall-feedback"></div>
+        </div>
+      </section>
+    </div>
+  </section>
+  <script>
+    (() => {
+      const sections = Array.from(document.querySelectorAll('.module'));
+      const dots = Array.from(document.querySelectorAll('.nav-dot'));
+      const progressBar = document.getElementById('progress-bar');
+      const animated = document.querySelectorAll('.animate-in');
+      const archDesc = document.getElementById('arch-desc');
+      let ticking = false;
+      let activeTooltip = null;
+      let chatIndex = 0;
+      let chatTimer = null;
+      const chatMessages = Array.from(document.querySelectorAll('.chat-message'));
+      const flowConfigs = {
+        'flow-1': {
+          step: 0,
+          actors: ['frontend', 'agent', 'tools', 'db'],
+          steps: [
+            { actor: 'frontend', label: '1. 用户点击“开始解析”，前端向 /dreams/:id/interpret 发起请求。' },
+            { actor: 'agent', label: '2. AgentController 先建立 SSE 连接，并为这次解析创建 conversation。' },
+            { actor: 'tools', label: '3. AgentService 进入循环：问模型、看是否需要 toolCalls、执行工具。' },
+            { actor: 'db', label: '4. ConversationService 持久化 user / tool / assistant 消息，保证后续可追问可搜索。' },
+            { actor: 'agent', label: '5. writeEventStream 把 thinking、tool_call、token、done 事件持续写回前端。' }
+          ]
+        }
+      };
+
+      const highlight = (text) => {
+        const escaped = text
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;');
+
+        return escaped
+          .replace(/(\/\/.*)/g, '<span style="color:#6c7086;">$1</span>')
+          .replace(/('(?:[^'\\]|\\.)*'|`(?:[^`\\]|\\.)*`)/g, '<span style="color:#a6e3a1;">$1</span>')
+          .replace(/\b(const|let|if|await|return|new|throw|for|of|try|catch)\b/g, '<span style="color:#cba6f7;">$1</span>')
+          .replace(/\b(this|Promise|Response)\b/g, '<span style="color:#89b4fa;">$1</span>');
+      };
+
+      document.querySelectorAll('.ts-snippet').forEach((block) => {
+        block.innerHTML = highlight(block.textContent);
+      });
+
+      dots.forEach((dot) => {
+        dot.addEventListener('click', () => {
+          const target = document.getElementById(dot.dataset.target);
+          if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+      });
+
+      const revealObserver = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('visible');
+            revealObserver.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.1, rootMargin: '0px 0px -10% 0px' });
+
+      animated.forEach((el) => revealObserver.observe(el));
+
+      const updateNav = () => {
+        const scrollTop = window.scrollY;
+        const scrollHeight = document.documentElement.scrollHeight - window.innerHeight;
+        const progress = scrollHeight > 0 ? (scrollTop / scrollHeight) * 100 : 0;
+        progressBar.style.width = progress + '%';
+
+        let currentIndex = 0;
+        sections.forEach((section, index) => {
+          const rect = section.getBoundingClientRect();
+          if (rect.top <= window.innerHeight * 0.35) currentIndex = index;
+        });
+
+        dots.forEach((dot, index) => {
+          dot.classList.toggle('current', index === currentIndex);
+          dot.classList.toggle('visited', index < currentIndex);
+        });
+      };
+
+      window.addEventListener('scroll', () => {
+        if (!ticking) {
+          requestAnimationFrame(() => {
+            updateNav();
+            ticking = false;
+          });
+          ticking = true;
+        }
+      }, { passive: true });
+
+      document.addEventListener('keydown', (event) => {
+        if (['INPUT', 'TEXTAREA'].includes(event.target.tagName)) return;
+        const current = dots.findIndex((dot) => dot.classList.contains('current'));
+        if (event.key === 'ArrowDown' || event.key === 'ArrowRight') {
+          const next = sections[Math.min(current + 1, sections.length - 1)];
+          if (next) next.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          event.preventDefault();
+        }
+        if (event.key === 'ArrowUp' || event.key === 'ArrowLeft') {
+          const prev = sections[Math.max(current - 1, 0)];
+          if (prev) prev.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          event.preventDefault();
+        }
+      });
+
+      const showTooltip = (term) => {
+        const tip = document.createElement('span');
+        tip.className = 'term-tooltip';
+        tip.textContent = term.dataset.definition;
+        document.body.appendChild(tip);
+
+        const rect = term.getBoundingClientRect();
+        const tipRect = tip.getBoundingClientRect();
+        let left = rect.left + rect.width / 2 - tipRect.width / 2;
+        left = Math.max(8, Math.min(left, window.innerWidth - tipRect.width - 8));
+        let top = rect.top - tipRect.height - 10;
+        if (top < 8) top = rect.bottom + 10;
+
+        tip.style.left = left + 'px';
+        tip.style.top = top + 'px';
+        requestAnimationFrame(() => tip.classList.add('visible'));
+        activeTooltip = tip;
+        term.classList.add('active');
+      };
+
+      document.querySelectorAll('.term').forEach((term) => {
+        term.addEventListener('click', (event) => {
+          event.stopPropagation();
+          document.querySelectorAll('.term.active').forEach((item) => item.classList.remove('active'));
+          if (activeTooltip) activeTooltip.remove();
+          showTooltip(term);
+        });
+      });
+
+      document.addEventListener('click', () => {
+        document.querySelectorAll('.term.active').forEach((item) => item.classList.remove('active'));
+        if (activeTooltip) {
+          activeTooltip.remove();
+          activeTooltip = null;
+        }
+      });
+
+      document.querySelectorAll('.arch-component').forEach((button) => {
+        if (!button.dataset.desc) return;
+        button.addEventListener('click', () => {
+          document.querySelectorAll('.arch-component.active').forEach((item) => item.classList.remove('active'));
+          button.classList.add('active');
+          if (archDesc) archDesc.textContent = button.dataset.desc;
+        });
+      });
+
+      window.playChatNext = () => {
+        if (chatIndex >= chatMessages.length) return;
+        chatMessages[chatIndex].style.display = 'flex';
+        chatIndex += 1;
+      };
+
+      window.playChatAll = () => {
+        if (chatTimer) clearInterval(chatTimer);
+        chatTimer = setInterval(() => {
+          if (chatIndex >= chatMessages.length) {
+            clearInterval(chatTimer);
+            chatTimer = null;
+            return;
+          }
+          window.playChatNext();
+        }, 800);
+      };
+
+      window.resetChat = () => {
+        if (chatTimer) clearInterval(chatTimer);
+        chatTimer = null;
+        chatIndex = 0;
+        chatMessages.forEach((msg) => { msg.style.display = 'none'; });
+      };
+
+      window.flowNext = (flowId) => {
+        const config = flowConfigs[flowId];
+        if (!config) return;
+        if (config.step >= config.steps.length) return;
+        const root = document.getElementById(flowId);
+        const label = document.getElementById(flowId + '-label');
+        if (!root || !label) return;
+        root.querySelectorAll('.flow-actor').forEach((node) => node.classList.remove('active'));
+        const stepInfo = config.steps[config.step];
+        const actorNode = root.querySelector(`[data-flow-actor="${stepInfo.actor}"]`);
+        if (actorNode) actorNode.classList.add('active');
+        label.textContent = stepInfo.label;
+        config.step += 1;
+      };
+
+      window.flowReset = (flowId) => {
+        const config = flowConfigs[flowId];
+        if (!config) return;
+        config.step = 0;
+        const root = document.getElementById(flowId);
+        const label = document.getElementById(flowId + '-label');
+        if (!root || !label) return;
+        root.querySelectorAll('.flow-actor').forEach((node) => node.classList.remove('active'));
+        label.textContent = '点击“下一步”，看一次解析从请求到落库再到流式返回的轨迹。';
+      };
+
+      window.selectOption = (button) => {
+        const block = button.closest('.quiz-question-block');
+        if (!block) return;
+        block.querySelectorAll('.quiz-option').forEach((option) => {
+          option.classList.remove('selected');
+        });
+        button.classList.add('selected');
+      };
+
+      window.checkQuiz = (sectionId) => {
+        const section = document.getElementById(sectionId);
+        if (!section) return;
+        const blocks = section.querySelectorAll('.quiz-question-block');
+        let allCorrect = true;
+        blocks.forEach((block) => {
+          const selected = block.querySelector('.quiz-option.selected');
+          const correct = block.dataset.correct;
+          const feedback = block.querySelector('.quiz-feedback');
+          block.querySelectorAll('.quiz-option').forEach((option) => {
+            option.disabled = true;
+            option.classList.remove('correct', 'incorrect');
+          });
+          if (!selected || !feedback) {
+            allCorrect = false;
+            return;
+          }
+          if (selected.dataset.value === correct) {
+            selected.classList.add('correct');
+            feedback.textContent = block.dataset.explanationCorrect || '答对了。';
+            feedback.className = 'quiz-feedback show success';
+          } else {
+            allCorrect = false;
+            selected.classList.add('incorrect');
+            const target = block.querySelector(`.quiz-option[data-value="${correct}"]`);
+            if (target) target.classList.add('correct');
+            feedback.textContent = block.dataset.explanationWrong || '再想想。';
+            feedback.className = 'quiz-feedback show error';
+          }
+        });
+        const overall = section.querySelector('.quiz-overall-feedback');
+        if (overall) {
+          overall.textContent = allCorrect
+            ? '这题的判断方式是对的。你抓住了这个模块真正有用的工程线索。'
+            : '至少有一个判断还不够准。重点不是背答案，而是学会先找哪一层。';
+        }
+      };
+
+      window.resetQuiz = (sectionId) => {
+        const section = document.getElementById(sectionId);
+        if (!section) return;
+        section.querySelectorAll('.quiz-option').forEach((option) => {
+          option.disabled = false;
+          option.classList.remove('selected', 'correct', 'incorrect');
+        });
+        section.querySelectorAll('.quiz-feedback').forEach((feedback) => {
+          feedback.className = 'quiz-feedback';
+          feedback.textContent = '';
+        });
+        const overall = section.querySelector('.quiz-overall-feedback');
+        if (overall) overall.textContent = '';
+      };
+
+      window.checkBugLine = (element, correct) => {
+        const feedback = document.getElementById('bug-feedback');
+        if (!feedback) return;
+        if (correct) {
+          feedback.textContent = '对了。这里说明一旦流已经开始输出，就不能悄悄切备用模型，否则前端会收到一半旧内容、一半新内容。';
+          feedback.style.borderColor = 'var(--color-success)';
+        } else {
+          feedback.textContent = '不是这一行。继续找那个真正约束“已输出内容后不能再降级”的条件。';
+          feedback.style.borderColor = 'var(--color-error)';
+        }
+      };
+
+      Object.keys(flowConfigs).forEach((flowId) => window.flowReset(flowId));
+      updateNav();
+    })();
+  </script>
+</body>
+</html>
